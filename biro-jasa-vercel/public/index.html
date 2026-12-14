@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biro Jasa Amanah - Portal Layanan Terpadu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+  <!-- ========================================== -->
+  <!-- 1. GERBANG LOGIN & REGISTRASI (WAJIB LOGIN) -->
+  <!-- ========================================== -->
+  <div id="authGate" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-blue-900 text-white p-6 text-center">
+        <h1 class="text-2xl font-bold tracking-wide">BIRO JASA <span class="text-amber-400">AMANAH</span></h1>
+        <p class="text-blue-200 text-sm mt-1">Silakan masuk atau daftar akun untuk mengakses layanan</p>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="flex border-b">
+        <button id="tabLogin" onclick="switchAuthTab('login')" class="w-1/2 py-3 font-bold text-sm text-blue-900 border-b-2 border-blue-900 bg-blue-50">Masuk (Login)</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')" class="w-1/2 py-3 font-bold text-sm text-slate-500 hover:text-blue-900">Daftar Akun Baru</button>
+      </div>
+
+      <div class="p-6">
+        <div id="authAlert" class="hidden mb-4 p-3 rounded-lg bg-red-50 border border-red-300 text-red-700 text-xs font-medium"></div>
+
+        <!-- Form Login -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Email</label>
+            <input type="email" id="loginEmail" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600" placeholder="nama@email.com" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password</label>
+            <input type="password" id="loginPassword" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600" placeholder="••••••••" />
+          </div>
+          <button type="submit" id="btnLogin" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-lg hover:bg-blue-800 transition text-sm">Masuk ke Portal</button>
+        </form>
+
+        <!-- Form Register -->
+        <form id="registerForm" class="space-y-3 hidden">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nama Lengkap</label>
+            <input type="text" id="regNama" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600" placeholder="Budi Santoso" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Email Aktif</label>
+            <input type="email" id="regEmail" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600" placeholder="budi@email.com" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nomor WhatsApp</label>
+            <input type="tel" id="regWa" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600" placeholder="081234567890" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password (Min. 6 Karakter)</label>
+            <input type="password" id="regPassword" minlength="6" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600" placeholder="Buat password" />
+          </div>
+          <button type="submit" id="btnRegister" class="w-full bg-amber-500 text-slate-900 font-bold py-2.5 rounded-lg hover:bg-amber-400 transition text-sm">Daftar & Masuk</button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t text-center">
+          <a href="/admin.html" class="text-xs text-slate-400 hover:text-blue-800">Masuk sebagai Administrator →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. KONTEN UTAMA WEBSITE (SETELAH LOGIN)    -->
+  <!-- ========================================== -->
+  <div id="mainApp" class="hidden">
+    <!-- Navbar -->
+    <nav class="bg-blue-900 text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="font-bold text-xl tracking-wide">BIRO JASA <span class="text-amber-400">AMANAH</span></div>
+        <div class="flex items-center space-x-5 text-sm">
+          <span id="userGreeting" class="text-amber-300 font-medium"></span>
+          <a href="#pesan" class="hover:text-amber-300">Ajukan Jasa</a>
+          <a href="#riwayat" class="hover:text-amber-300">Riwayat Saya</a>
+          <button onclick="logout()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded text-xs font-semibold">Keluar</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Daftar Layanan -->
+    <section class="max-w-6xl mx-auto pt-10 pb-6 px-4">
+      <h2 class="text-xl font-bold text-blue-900 mb-4">Pilih Layanan Pengurusan Dokumen</h2>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h3 class="font-bold text-base text-blue-900 mb-1">Pajak & Mutasi Kendaraan</h3>
+          <p class="text-xs text-slate-600">Perpanjangan STNK, ganti plat 5 tahunan, balik nama (BBN), dan mutasi.</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h3 class="font-bold text-base text-blue-900 mb-1">Keimigrasian & Paspor</h3>
+          <p class="text-xs text-slate-600">Pembuatan paspor baru, perpanjangan, serta penggantian paspor hilang/rusak.</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h3 class="font-bold text-base text-blue-900 mb-1">Legalitas & Izin Usaha</h3>
+          <p class="text-xs text-slate-600">Pembuatan NIB OSS RBA, pendirian CV/PT Perorangan, dan NPWP Badan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Form Pengajuan & Cek Resi -->
+    <section class="max-w-6xl mx-auto py-6 px-4 grid md:grid-cols-2 gap-8">
+      <!-- Form Order -->
+      <div id="pesan" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-blue-900 mb-4">Formulir Pengajuan Baru</h2>
+        <form id="orderForm" class="space-y-4">
+          <div class="bg-slate-50 p-3 rounded-lg border text-xs text-slate-600">
+            Pengajuan akan didaftarkan atas nama: <strong id="formUserInfo" class="text-slate-900"></strong>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Jenis Layanan</label>
+            <select id="jenis" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600">
+              <option value="Perpanjangan STNK / Pajak">Perpanjangan STNK / Pajak</option>
+              <option value="Balik Nama / Mutasi Kendaraan">Balik Nama / Mutasi Kendaraan</option>
+              <option value="Pengurusan Paspor">Pengurusan Paspor</option>
+              <option value="Pendirian PT / CV / NIB">Pendirian PT / CV / NIB</option>
+              <option value="Lainnya">Lainnya (Tulis di catatan)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Catatan & Detail Dokumen</label>
+            <textarea id="catatan" rows="3" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600" placeholder="Contoh: Plat B Jakarta Selatan, pajak mati 1 tahun"></textarea>
+          </div>
+          <button type="submit" id="btnSubmitOrder" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-lg hover:bg-blue-800 transition text-sm">Kirim Pengajuan</button>
+        </form>
+        <div id="orderResult" class="mt-4 hidden p-4 rounded-lg bg-green-50 border border-green-300 text-green-900 text-sm"></div>
+      </div>
+
+      <!-- Riwayat Pesanan Saya -->
+      <div id="riwayat" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-bold text-blue-900">Riwayat Pengajuan Saya</h2>
+          <button onclick="loadUserDashboard()" class="text-xs text-blue-700 hover:underline">Refresh Status</button>
+        </div>
+        <div id="myOrdersList" class="space-y-3 text-sm">
+          <p class="text-slate-500 text-xs">Memuat riwayat...</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'biro_jasa_token';
+
+    // Switch Tab Login / Register
+    function switchAuthTab(mode) {
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabReg = document.getElementById('tabRegister');
+      document.getElementById('authAlert').classList.add('hidden');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.className = 'w-1/2 py-3 font-bold text-sm text-blue-900 border-b-2 border-blue-900 bg-blue-50';
+        tabReg.className = 'w-1/2 py-3 font-bold text-sm text-slate-500 hover:text-blue-900';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'w-1/2 py-3 font-bold text-sm text-blue-900 border-b-2 border-blue-900 bg-blue-50';
+        tabLogin.className = 'w-1/2 py-3 font-bold text-sm text-slate-500 hover:text-blue-900';
+      }
+    }
+
+    function showAuthError(msg) {
+      const alertBox = document.getElementById('authAlert');
+      alertBox.textContent = msg;
+      alertBox.classList.remove('hidden');
+    }
+
+    // Handle Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      try {
+        const res = await fetch('/api/index', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'login',
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem(TOKEN_KEY, data.token);
+          loadUserDashboard();
+        } else {
+          showAuthError(data.message);
+        }
+      } catch (err) {
+        showAuthError('Gagal terhubung ke server.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Portal';
+      }
+    });
+
+    // Handle Register
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnRegister');
+      btn.disabled = true;
+      btn.textContent = 'Mendaftarkan...';
+
+      try {
+        const res = await fetch('/api/index', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'register',
+            nama: document.getElementById('regNama').value,
+            email: document.getElementById('regEmail').value,
+            no_whatsapp: document.getElementById('regWa').value,
+            password: document.getElementById('regPassword').value
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem(TOKEN_KEY, data.token);
+          loadUserDashboard();
+        } else {
+          showAuthError(data.message);
+        }
+      } catch (err) {
+        showAuthError('Gagal mendaftarkan akun.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Daftar & Masuk';
+      }
+    });
+
+    // Muat Dashboard Jika Token Valid
+    async function loadUserDashboard() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        document.getElementById('authGate').classList.remove('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/index', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const json = await res.json();
+
+        if (!json.success) {
+          logout();
+          return;
+        }
+
+        // Tampilkan Portal Utama
+        document.getElementById('authGate').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+
+        document.getElementById('userGreeting').textContent = `Halo, ${json.user.nama}`;
+        document.getElementById('formUserInfo').textContent = `${json.user.nama} (${json.user.no_whatsapp})`;
+
+        // Render Riwayat Pesanan
+        const listBox = document.getElementById('myOrdersList');
+        if (json.orders.length === 0) {
+          listBox.innerHTML = '<p class="text-slate-500 text-xs">Belum ada pengajuan jasa.</p>';
+        } else {
+          listBox.innerHTML = json.orders.map(o => `
+            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex justify-between items-start gap-2">
+              <div>
+                <div class="font-mono font-bold text-blue-900 text-xs">${o.kode_resi}</div>
+                <div class="font-semibold text-slate-800">${o.jenis_layanan}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${o.catatan || '-'}</div>
+              </div>
+              <span class="bg-blue-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded shrink-0">${o.status}</span>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        logout();
+      }
+    }
+
+    // Submit Pengajuan Jasa
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = localStorage.getItem(TOKEN_KEY);
+      const btn = document.getElementById('btnSubmitOrder');
+      const resBox = document.getElementById('orderResult');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/index', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            action: 'order',
+            jenis_layanan: document.getElementById('jenis').value,
+            catatan: document.getElementById('catatan').value
+          })
+        });
+        const data = await res.json();
+        resBox.classList.remove('hidden');
+        if (data.success) {
+          resBox.innerHTML = `<strong>Berhasil diajukan!</strong> Kode Resi: <span class="font-mono font-bold">${data.kode_resi}</span>`;
+          document.getElementById('orderForm').reset();
+          loadUserDashboard();
+        } else {
+          resBox.textContent = data.message;
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem(TOKEN_KEY);
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authGate').classList.remove('hidden');
+    }
+
+    // Cek sesi saat halaman pertama dibuka
+    loadUserDashboard();
+  </script>
+</body>
+</html>
