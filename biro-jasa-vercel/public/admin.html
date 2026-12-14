@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Biro Jasa Amanah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 p-6">
+
+  <div class="max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-blue-900">Dashboard Admin Biro Jasa</h1>
+      <a href="/" class="text-sm text-blue-700 hover:underline">← Kembali ke Website</a>
+    </div>
+
+    <!-- Login Sederhana -->
+    <div id="loginBox" class="bg-white p-6 rounded-xl shadow max-w-md mx-auto mt-10">
+      <h2 class="font-bold text-lg mb-3">Masukkan Password Admin</h2>
+      <input type="password" id="adminPass" placeholder="Default: admin123" class="w-full border rounded-lg px-3 py-2 mb-3" />
+      <button onclick="loadOrders()" class="w-full bg-blue-900 text-white py-2 rounded-lg font-semibold hover:bg-blue-800">Masuk</button>
+    </div>
+
+    <!-- Tabel Pesanan -->
+    <div id="dashboardBox" class="hidden bg-white rounded-xl shadow overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="bg-blue-900 text-white">
+            <th class="p-3">Resi</th>
+            <th class="p-3">Pemohon</th>
+            <th class="p-3">WhatsApp</th>
+            <th class="p-3">Layanan & Catatan</th>
+            <th class="p-3">Status Pengurusan</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let savedPass = '';
+
+    async function loadOrders() {
+      savedPass = document.getElementById('adminPass').value;
+      const res = await fetch('/api/orders', {
+        headers: { 'x-admin-key': savedPass }
+      });
+      const json = await res.json();
+
+      if (!json.success) {
+        alert(json.message || 'Password salah');
+        return;
+      }
+
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('dashboardBox').classList.remove('hidden');
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = json.data.map(row => `
+        <tr>
+          <td class="p-3 font-mono font-bold text-blue-900">${row.kode_resi}</td>
+          <td class="p-3 font-medium">${row.nama_pemohon}</td>
+          <td class="p-3">
+            <a href="https://wa.me/${row.no_whatsapp.replace(/^0/, '62')}" target="_blank" class="text-green-600 underline">${row.no_whatsapp}</a>
+          </td>
+          <td class="p-3">
+            <div class="font-semibold">${row.jenis_layanan}</div>
+            <div class="text-xs text-slate-500">${row.catatan || '-'}</div>
+          </td>
+          <td class="p-3">
+            <select onchange="updateStatus(${row.id}, this.value)" class="border rounded px-2 py-1 bg-slate-50">
+              ${['Menunggu Verifikasi Berkas', 'Berkas Diterima / Diproses', 'Proses di Instansi Terkait', 'Selesai - Siap Diambil', 'Dibatalkan']
+                .map(st => `<option value="${st}" ${row.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateStatus(id, statusBaru) {
+      const res = await fetch('/api/index', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': savedPass
+        },
+        body: JSON.stringify({ id, status: statusBaru })
+      });
+      const json = await res.json();
+      if (json.success) {
+        alert('Status berhasil diperbarui!');
+      }
+    }
+  </script>
+</body>
+</html>
