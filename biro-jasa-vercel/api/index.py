@@ -24,10 +24,10 @@ def init_db():
     cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id SERIAL PRIMARY KEY,
-            nama VARCHAR(100) NOT NULL,
-            email VARCHAR(120) UNIQUE NOT NULL,
+            nama VARCHAR(50) NOT NULL,
+            email VARCHAR(50) UNIQUE NOT NULL,
             no_whatsapp VARCHAR(20) NOT NULL,
-            password_hash VARCHAR(255) NOT NULL,
+            password_hash VARCHAR(50) NOT NULL,
             dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
     """)
@@ -37,9 +37,9 @@ def init_db():
             id SERIAL PRIMARY KEY,
             user_id INTEGER REFERENCES users(id),
             kode_resi VARCHAR(15) UNIQUE NOT NULL,
-            nama_pemohon VARCHAR(100) NOT NULL,
+            nama_pemohon VARCHAR(50) NOT NULL,
             no_whatsapp VARCHAR(20) NOT NULL,
-            jenis_layanan VARCHAR(100) NOT NULL,
+            jenis_layanan VARCHAR(50) NOT NULL,
             catatan TEXT,
             status VARCHAR(50) DEFAULT 'Menunggu Verifikasi Berkas',
             dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
