@@ -197,7 +197,7 @@
           localStorage.setItem(TOKEN_KEY, data.token);
           loadUserDashboard();
         } else {
-          showAuthError(data.message);
+          showAuthError(data.message || data.error || 'Terjadi kesalahan pada server.');
         }
       } catch (err) {
         showAuthError('Gagal terhubung ke server.');
